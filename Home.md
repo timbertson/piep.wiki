@@ -2,9 +2,10 @@
 
 ### List the total size of all root directories (ignoring mounts)
 
-    ls -1 / | piep 'root=set(pp) | pp = sh("mount").splitlines() | p.split() | p[2] | p[1:] | \
-      "/" not in p | bool | root.difference(set(pp)) | "/"+p | \
-      sh("du","-hs", *list(pp), stderr=open(os.devnull), stdout=sys.stdout)'
+    ls -1 / | piep 'root=set(pp) | pp = sh("mount").splitlines() \
+      | p.split() | p[2] | p[1:] | "/" not in p | bool \
+      | root.difference(set(pp)) | "/"+p \
+      | sh("du","-hs", *pp, stderr=open(os.devnull), stdout=sys.stdout)'
 
 **Explanation**:
 
