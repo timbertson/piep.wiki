@@ -23,16 +23,16 @@
 Requires `xmgrace` program
 
     env PYTHONUNBUFFERED=1 piep -m itertools -m time \
-      -e PID=$(pgrep 'process-name') \
-      -e 'START=time.time()' \
-      -e 'def delay(n,x): time.sleep(n); return x' -n \
-      'pp = itertools.repeat(None) | delay(1,time.time()) \
-        | x = int(p - START) | y = sh("ps","-o","rss=","-p", str(PID)) \
-        | y = int(str(y)) / 1000 \
-        | ["g0.s0 point {}, {}".format(x,y), "autoscale", "redraw"] \
-        | pp.merge() \
-        | itertools.chain(["yaxis label \"RSS (mb)\"", "xaxis label \"time (s)\""], pp)' \
-      | xmgrace -barebones -dpipe -
+    -e PID=$(pgrep 'process-name') \
+    -e 'START=time.time()' \
+    -e 'def delay(n,x): time.sleep(n); return x' -n \
+    'pp = itertools.repeat(None) | delay(1,time.time()) \
+       | x = int(p - START) | y = sh("ps","-o","rss=","-p", str(PID)) \
+       | y = int(str(y)) / 1000 \
+       | ["g0.s0 point {}, {}".format(x,y), "autoscale", "redraw"] \
+       | pp.merge() \
+       | itertools.chain(["yaxis label \"RSS (mb)\"", "xaxis label \"time (s)\""], pp)' \
+    | xmgrace -barebones -dpipe -
 
 **Explanation**:
 
