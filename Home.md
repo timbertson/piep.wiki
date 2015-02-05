@@ -1,6 +1,6 @@
 # Examples
 
-### List the total size of all root directories (ignoring mounts)
+## List the total size of all root directories (ignoring mounts)
 
     ls -1 / | piep 'root=set(pp) | pp = sh("mount").splitlines() \
       | p.split() | p[2] | p[1:] | "/" not in p | bool \
@@ -18,7 +18,7 @@
  - `| sh("du","-hs", *pp, stderr=open(os.devnull), stdout=sys.stdout)` : run `du -hs` on all paths. Print directly to stdout, and ignore stderr
 
 
-### live memory usage graph (for a single process)
+## live memory usage graph (for a single process)
 
 Requires `xmgrace` program
 
