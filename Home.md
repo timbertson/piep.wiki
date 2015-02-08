@@ -28,7 +28,7 @@ Requires `xmgrace` program
     -e 'def delay(n,x): time.sleep(n); return x' -n \
     'pp = itertools.repeat(None) | delay(1,time.time()) \
       | x = int(p - START) | y = sh("ps","-o","rss=","-p", str(PID)) \
-      | y = int(str(y)) / 1000 \
+      | y = float(str(y)) / 1000 \
       | ["g0.s0 point {}, {}".format(x,y), "autoscale", "redraw"] \
       | pp.merge() \
       | itertools.chain(["yaxis label \"RSS (mb)\"", "xaxis label \"time (s)\""], pp)' \
@@ -48,7 +48,7 @@ Requires `xmgrace` program
    - `| delay(1,time.time())`: Sleep for 1 second and then return the current time
    - `| x = int(p - START)`: Set `x` to the seconds since monitoring started
    - `| y = sh("ps","-o","rss=","-p", str(PID))`: Set `y` to the current memory usage (`rss`) of the target `pid`
-   - `| y = int(str(y)) / 1000`: convert `ps` output into a number, and divide it by 1000 to get `mb`
+   - `| y = float(str(y)) / 1000`: convert `ps` output into a number, and divide it by 1000 to get `mb`
    - `| ["g0.s0 point {}, {}".format(x,y), "autoscale", "redraw"]`: format each `x` & `y` value for the `xmgrace` program, including instructions to rescale & redraw the graph after each point
    - `| pp.merge()`: Merge each array value into one long sequence
    - `| itertools.chain(["yaxis label \"RSS (mb)\"", "xaxis label \"time (s)\""], pp)'`: prefix the output with a header to set axis labels
