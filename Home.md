@@ -1,5 +1,7 @@
 # Examples
 
+These are all pretty specific use cases, but that's the point - if your problem is common, you will probably find more specific tools to address them. But when you have that weird requirement, that's when a very general tool like `piep` can save the day:
+
 ## List the total size of all root directories (ignoring mounts)
 
     ls -1 / | piep 'root=set(pp) | pp = sh("mount").splitlines() \
@@ -17,6 +19,20 @@
  - `| "/"+p` : add back leading slash
  - `| sh("du","-hs", *pp, stderr=open(os.devnull), stdout=sys.stdout)` : run `du -hs` on all paths. Print directly to stdout, and ignore stderr
 
+
+## Rename files in a directory so their alphanumeric order matches date order
+
+    ls -1rt | piep 'enumerate(pp, 1) | list(pp) | idx, name = p \
+      | newname = "%03d-%s" % p | os.rename(name, newname) or newname'
+
+**Explanation**:
+
+ - `ls -1rt` : list files by modification date
+ - `enumerate(pp, 1)` : turn each filename into a pair of `(index, filename)` with indexes starting from 1
+ - `list(pp)` : make sure the input sequence is fully consumed before proceeding (we you could run into issues if we start renaming things before `ls` is complete)
+ - `idx, name = p` : extract the index and name from the tuple
+ - `newname = "%03d-%s" % p` : format a new filename (using 3 digits for the index, increase this if you have more than 1000 files)
+ - `os.rename(name, newname) or newname` : perform the rename (since `rename` returns None, also return `newname` so we can see it in the output)
 
 ## live memory usage graph (for a single process)
 
