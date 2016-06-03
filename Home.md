@@ -29,7 +29,7 @@ These are all pretty specific use cases, but that's the point - if your problem 
 
  - `ls -1rt` : list files by modification date
  - `enumerate(pp, 1)` : turn each filename into a pair of `(index, filename)` with indexes starting from 1
- - `list(pp)` : make sure the input sequence is fully consumed before proceeding (we you could run into issues if we start renaming things before `ls` is complete)
+ - `list(pp)` : make sure the input sequence is fully consumed before proceeding (you could run into issues if we start renaming things before `ls` is complete)
  - `idx, name = p` : extract the index and name from the tuple
  - `newname = "%03d-%s" % p` : format a new filename (using 3 digits for the index, increase this if you have more than 1000 files)
  - `os.rename(name, newname) or newname` : perform the rename (since `rename` returns None, also return `newname` so we can see it in the output)
