@@ -70,3 +70,55 @@ Requires `xmgrace` program
    - `| itertools.chain(["yaxis label \"RSS (mb)\"", "xaxis label \"time (s)\""], pp)'`: prefix the output with a header to set axis labels
    - **Graphing:**
    - `| xmgrace -barebones -dpipe -`: pipe everything into `xmgrace`, which will do the actual graphing
+
+
+## Show TODOs in a git codebase, ordered by commit date:
+
+requires `rg` (ripgrep) and `git`
+
+```
+rg --json TODO | piep \
+	-m time -m pygments -m pygments.formatters -m json \
+	-e 'text = lambda d: d.get("text", None)' \
+	-e 'devnull = open(os.devnull, "w")' \
+	-e 'from pygments.token import *' \
+	'json.loads | p["type"] == "match" | p["data"] | path = text(p["path"]) | line = p["line_number"]
+	| contents = text(p["lines"]) | path is not None | (line, path, contents)
+	| blame = (sh("git", "blame", "-L%d,%d" % (line,line), "--line-porcelain", path, stderr=devnull) or "").splitlines()
+	| blame = next(iter(filter(lambda x: x.startswith("committer-time "), blame)))
+	| ts = int(blame.split()[1]) | (ts, time.strftime("%Y-%m-%d", time.localtime(ts)), path, line, contents.strip())
+	| list(pp)
+	| pp.sortby(lambda x: x[0])
+	| maxfile = max([len(x[2]) for x in pp])+1
+	| maxlineno = max([len(str(x[3])) for x in pp])
+	| pygments.format([
+		(Keyword, p[1]),
+		(Text, " "),
+		(String, ("%%%ds" % maxfile) % (p[2] + ":")),
+		(Literal.Number, ("%%-%dd" % maxlineno) % (p[3])),
+		(Whitespace, " "),
+		(Text, p[4])
+	], pygments.formatters.get_formatter_by_name("console"))'
+```
+
+**Explanation**:
+
+   - **Command line:**
+   - `rg --json TODO`: grep for TODO lines, outputting in JSON format
+   - `piep -m time -m pygments -m pygments.formatters -m json`: import modules
+   - `-e 'text = lambda d: d.get("text", None)'` helper to extract text from ripgrep JSON
+   - `-e 'devnull = open(os.devnull, "w")': open `/dev/null` for hiding `git blame` errors
+   - `-e 'from pygments.token import *'`: import token objects, for output colouring
+   - **Pipeline:**
+ - `'json.loads | p["type"] == "match"`: load JSON input, and restrict to mach objects
+ - `| p["data"] | path = text(p["path"]) | line = p["line_number"] | contents = text(p["lines"])`: extract the parts we care about from the JSON object
+ - `| path is not None`: filter out anything that doesn't have a valid path
+ - `| blame = (sh("git", "blame", "-L%d,%d" % (line,line), "--line-porcelain", path, stderr=devnull) or "").splitlines()`: run `git blame` on just this specific file/line, ignoring errors (`rg` might have found matches that aren't tracked in `git`)
+ - `| blame = next(iter(filter(lambda x: x.startswith("committer-time "), blame)))`: get just the `committer-time` line from `git blame` output
+ - `| ts = int(blame.split()[1])`: extract just the timestamp from the blame output
+ - `| (ts, time.strftime("%Y-%m-%d", time.localtime(ts)), path, line, contents.strip())`: collect all the information we'll need - timestamp, formatted time, path, line and contents
+ - `| list(pp)` : force `pp` to be a list, so we can iterate over it multiple times below
+ - `| pp.sortby(lambda x: x[0])`: sort by timestamp (a unix date, i.e. number of seconds)
+ - `| maxfile = max([len(x[2]) for x in pp])+1`: get the maximum filename length, for aligning output
+ - `| maxlineno = max([len(str(x[3])) for x in pp])`: get the maximum lineno, for aligning output
+ - `| pygments.format( ... )`: use pygments to format with nice colours (pygments is already used for colourized output in piep, so we know it's available)
